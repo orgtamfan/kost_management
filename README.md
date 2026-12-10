@@ -1,58 +1,146 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kosan Anwar — Boarding House Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A **Laravel 13** web application for managing **Kosan Anwar** (Kedaton, Bandar Lampung). It provides a public listing page for prospective tenants, a dedicated tenant portal, and an administration panel for the property owner.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Key Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Public Page / Prospective Tenants (`/`)
+- Displays real-time room availability status.
+- Lists available rooms with monthly pricing and facilities.
+- Interactive room filters: **Kosong saja** (Available only), **Semua kamar** (All rooms), **Ber-AC** (AC rooms), and **Termurah dulu** (Lowest price first).
+- Boarding house location details (with Google Maps link) and a direct WhatsApp contact button to the owner.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Tenant Area (`/penghuni`)
+- Session-based authentication for registered tenants.
+- **My Bills**: View monthly bills and upload payment slips.
+- **Issue Reports**: Submit and track room maintenance/issue reports.
+- **Announcements**: View the latest announcements from the owner.
 
-## Learning Laravel
+### 3. Owner Panel (`/owner`)
+- Restricted authentication for the property owner (`role:owner`).
+- **Room Management**: Create, update, and delete rooms (`rooms`).
+- **Tenant Management**: Create, view, update, and remove tenants (`tenants`).
+- **Bill Verification**: Browse bills by month and approve or reject tenant payment slips.
+- **Issue Management**: View tenant issue reports and update their resolution status.
+- **Announcements**: Publish and delete announcements for tenants.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
+- **Frontend**: Blade Templates, Tailwind CSS `^4.0`, Vite `^8.0`, Vanilla JavaScript
+- **Authentication**: Session-based (`auth:web`) with CSRF protection (`X-CSRF-TOKEN`) and login rate limiting (`5` attempts/minute)
+- **Database**: SQLite (local default), compatible with other Laravel-supported databases
+- **Testing & Code Style**: PHPUnit `^12.5`, Laravel Pint `^1.27`
+- **Deployment**: Pre-configured for **Vercel** (`vercel.json`, `api/index.php`) and **Docker** (`compose.yaml`, `docker/`)
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Pages & API Endpoints
 
+### Web Routes (`routes/web.php`)
+| Path | Route Name | Description |
+| :--- | :--- | :--- |
+| `/` | `home` | Public page for prospective tenants |
+| `/penghuni` | `login` | Tenant login & portal |
+| `/owner` | `owner` | Owner management panel |
+
+### API Endpoints (`routes/api.php`)
+All endpoints use the `web` session middleware (without Sanctum):
+
+- **Public**
+  - `GET /api/rooms` — List rooms
+  - `POST /api/login` — User login (rate limited: `throttle:5,1`)
+- **Authenticated (`auth:web`)**
+  - `POST /api/logout` — Log out current user
+  - `GET /api/me` — Get current authenticated user
+  - `GET /api/my/announcements` — List announcements
+- **Owner Only (`role:owner`)**
+  - `GET|POST|PUT|PATCH|DELETE /api/rooms` (except `index`) — Manage rooms
+  - `GET|POST|PUT|PATCH|DELETE /api/tenants` — Manage tenants
+  - `GET /api/bills`, `GET /api/bills/months` — List bills & available billing months
+  - `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` — Approve or reject a payment slip
+  - `GET /api/issues`, `PATCH /api/issues/{issue}/status` — List issues & update status
+  - `POST /api/announcements`, `DELETE /api/announcements/{announcement}` — Create or delete announcements
+- **Tenant Only (`role:tenant`)**
+  - `GET /api/my/bills` — List personal bills
+  - `POST /api/my/bills/{bill}/slip` — Upload payment slip
+  - `GET /api/my/issues`, `POST /api/my/issues` — View & submit issue reports
+
+---
+
+## Local Setup & Installation
+
+### Prerequisites
+- PHP >= 8.3
+- Composer
+- Node.js & npm
+
+### Quick Setup
+Run the built-in Composer setup script:
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Or set it up step by step:
+1. **Install PHP & JS dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Set the owner credentials in `.env` before running the seeders:
+   ```env
+   OWNER_EMAIL=owner@kost.com
+   OWNER_PASSWORD=your_password
+   ```
+3. **Run migrations & seeders**
+   Ensure `database/database.sqlite` exists if using SQLite, then run:
+   ```bash
+   php artisan migrate --seed
+   ```
+   This seeds the owner account along with sample rooms, tenants, bills, issues, and announcements.
 
-## Contributing
+4. **Build assets & start the dev server**
+   - Run Laravel and Vite together:
+     ```bash
+     composer dev
+     ```
+   - Or run them separately:
+     ```bash
+     php artisan serve
+     npm run dev
+     ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Testing & Code Formatting
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Run the test suite (PHPUnit):**
+  ```bash
+  composer test
+  ```
+- **Format PHP code (Laravel Pint):**
+  ```bash
+  vendor/bin/pint
+  ```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Deployment
+
+- **Vercel**: Configured via [vercel.json](vercel.json) and [api/index.php](api/index.php) using the `vercel-php@0.8.0` runtime.
+- **Docker**: Container setup available in [compose.yaml](compose.yaml) and the [docker/](docker/) directory.
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
