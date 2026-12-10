@@ -1,30 +1,30 @@
-# Kosan Anwar — Sistem Manajemen Kosan
+# Kosan Anwar — Boarding House Management System
 
-Aplikasi web manajemen kosan berbasis **Laravel 13** untuk **Kosan Anwar** (Kedaton, Bandar Lampung). Aplikasi ini menyediakan halaman publik bagi calon penghuni, portal khusus penghuni, serta panel administrasi bagi pemilik kos (*owner*).
+A **Laravel 13** web application for managing **Kosan Anwar** (Kedaton, Bandar Lampung). It provides a public listing page for prospective tenants, a dedicated tenant portal, and an administration panel for the property owner.
 
 ---
 
-## Fitur Utama
+## Key Features
 
-### 1. Halaman Publik / Calon Penghuni (`/`)
-- Menampilkan status ketersediaan kamar secara langsung.
-- Daftar kamar lengkap dengan harga bulanan dan fasilitas.
-- Filter kamar: **Kosong saja**, **Semua kamar**, **Ber-AC**, dan **Termurah dulu**.
-- Informasi lokasi kosan (terintegrasi Google Maps) serta tombol kontak langsung ke pemilik via WhatsApp.
+### 1. Public Page / Prospective Tenants (`/`)
+- Displays real-time room availability status.
+- Lists available rooms with monthly pricing and facilities.
+- Interactive room filters: **Kosong saja** (Available only), **Semua kamar** (All rooms), **Ber-AC** (AC rooms), and **Termurah dulu** (Lowest price first).
+- Boarding house location details (with Google Maps link) and a direct WhatsApp contact button to the owner.
 
-### 2. Area Penghuni (`/penghuni`)
-- Autentikasi berbasis session untuk penghuni terdaftar.
-- **Tagihan Saya**: Melihat daftar tagihan bulanan dan mengunggah bukti pembayaran (slip transfer).
-- **Laporan Kendala**: Mengirim dan memantau status laporan kerusakan/kendala kamar.
-- **Pengumuman**: Melihat pengumuman terbaru dari pemilik kos.
+### 2. Tenant Area (`/penghuni`)
+- Session-based authentication for registered tenants.
+- **My Bills**: View monthly bills and upload payment slips.
+- **Issue Reports**: Submit and track room maintenance/issue reports.
+- **Announcements**: View the latest announcements from the owner.
 
-### 3. Panel Owner (`/owner`)
-- Autentikasi khusus pemilik kos (`role:owner`).
-- **Manajemen Kamar**: Tambah, ubah, dan hapus data kamar (`rooms`).
-- **Manajemen Penghuni**: Tambah, ubah, lihat detail, dan hapus data penghuni (`tenants`).
-- **Verifikasi Tagihan**: Melihat tagihan per bulan, menyetujui (*approve*) atau menolak (*reject*) bukti pembayaran penghuni.
-- **Manajemen Kendala**: Memantau daftar laporan penghuni dan memperbarui status penanganannya.
-- **Pengumuman**: Membuat dan menghapus pengumuman untuk penghuni.
+### 3. Owner Panel (`/owner`)
+- Restricted authentication for the property owner (`role:owner`).
+- **Room Management**: Create, update, and delete rooms (`rooms`).
+- **Tenant Management**: Create, view, update, and remove tenants (`tenants`).
+- **Bill Verification**: Browse bills by month and approve or reject tenant payment slips.
+- **Issue Management**: View tenant issue reports and update their resolution status.
+- **Announcements**: Publish and delete announcements for tenants.
 
 ---
 
@@ -32,88 +32,88 @@ Aplikasi web manajemen kosan berbasis **Laravel 13** untuk **Kosan Anwar** (Keda
 
 - **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
 - **Frontend**: Blade Templates, Tailwind CSS `^4.0`, Vite `^8.0`, Vanilla JavaScript
-- **Autentikasi**: Session-based (`auth:web`) dengan proteksi CSRF (`X-CSRF-TOKEN`) dan rate-limiting login (`5` percobaan/menit)
-- **Database**: SQLite (default lokal), mendukung koneksi database lain yang didukung Laravel
-- **Testing & Formatter**: PHPUnit `^12.5`, Laravel Pint `^1.27`
-- **Deployment**: Konfigurasi tersedia untuk **Vercel** (`vercel.json`, `api/index.php`) dan **Docker** (`compose.yaml`, `docker/`)
+- **Authentication**: Session-based (`auth:web`) with CSRF protection (`X-CSRF-TOKEN`) and login rate limiting (`5` attempts/minute)
+- **Database**: SQLite (local default), compatible with other Laravel-supported databases
+- **Testing & Code Style**: PHPUnit `^12.5`, Laravel Pint `^1.27`
+- **Deployment**: Pre-configured for **Vercel** (`vercel.json`, `api/index.php`) and **Docker** (`compose.yaml`, `docker/`)
 
 ---
 
-## Struktur Halaman & API
+## Pages & API Endpoints
 
-### Halaman Web (`routes/web.php`)
-| Path | Nama Route | Deskripsi |
+### Web Routes (`routes/web.php`)
+| Path | Route Name | Description |
 | :--- | :--- | :--- |
-| `/` | `home` | Halaman publik untuk calon penghuni |
-| `/penghuni` | `login` | Portal login & area penghuni |
-| `/owner` | `owner` | Panel manajemen pemilik kos |
+| `/` | `home` | Public page for prospective tenants |
+| `/penghuni` | `login` | Tenant login & portal |
+| `/owner` | `owner` | Owner management panel |
 
-### Endpoint API (`routes/api.php`)
-Seluruh endpoint menggunakan middleware session `web` (tanpa Sanctum):
+### API Endpoints (`routes/api.php`)
+All endpoints use the `web` session middleware (without Sanctum):
 
-- **Publik**
-  - `GET /api/rooms` — Daftar kamar
-  - `POST /api/login` — Login user (rate limit: `throttle:5,1`)
-- **Terautentikasi (`auth:web`)**
-  - `POST /api/logout` — Logout user
-  - `GET /api/me` — Data profil user yang sedang login
-  - `GET /api/my/announcements` — Daftar pengumuman
-- **Khusus Owner (`role:owner`)**
-  - `GET|POST|PUT|PATCH|DELETE /api/rooms` (kecuali `index`) — Kelola kamar
-  - `GET|POST|PUT|PATCH|DELETE /api/tenants` — Kelola penghuni
-  - `GET /api/bills`, `GET /api/bills/months` — Daftar tagihan & daftar bulan
-  - `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` — Setujui / tolak pembayaran
-  - `GET /api/issues`, `PATCH /api/issues/{issue}/status` — Kelola laporan kendala
-  - `POST /api/announcements`, `DELETE /api/announcements/{announcement}` — Kelola pengumuman
-- **Khusus Penghuni (`role:tenant`)**
-  - `GET /api/my/bills` — Daftar tagihan pribadi
-  - `POST /api/my/bills/{bill}/slip` — Unggah bukti pembayaran
-  - `GET /api/my/issues`, `POST /api/my/issues` — Lihat & buat laporan kendala
+- **Public**
+  - `GET /api/rooms` — List rooms
+  - `POST /api/login` — User login (rate limited: `throttle:5,1`)
+- **Authenticated (`auth:web`)**
+  - `POST /api/logout` — Log out current user
+  - `GET /api/me` — Get current authenticated user
+  - `GET /api/my/announcements` — List announcements
+- **Owner Only (`role:owner`)**
+  - `GET|POST|PUT|PATCH|DELETE /api/rooms` (except `index`) — Manage rooms
+  - `GET|POST|PUT|PATCH|DELETE /api/tenants` — Manage tenants
+  - `GET /api/bills`, `GET /api/bills/months` — List bills & available billing months
+  - `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` — Approve or reject a payment slip
+  - `GET /api/issues`, `PATCH /api/issues/{issue}/status` — List issues & update status
+  - `POST /api/announcements`, `DELETE /api/announcements/{announcement}` — Create or delete announcements
+- **Tenant Only (`role:tenant`)**
+  - `GET /api/my/bills` — List personal bills
+  - `POST /api/my/bills/{bill}/slip` — Upload payment slip
+  - `GET /api/my/issues`, `POST /api/my/issues` — View & submit issue reports
 
 ---
 
-## Instalasi & Menjalankan Secara Lokal
+## Local Setup & Installation
 
-### Prasyarat
+### Prerequisites
 - PHP >= 8.3
 - Composer
 - Node.js & npm
 
-### Langkah Setup Cepat
-Anda dapat menggunakan script Composer bawaan:
+### Quick Setup
+Run the built-in Composer setup script:
 ```bash
 composer setup
 ```
 
-Atau jalankan secara bertahap:
-1. **Install dependensi PHP & JS**
+Or set it up step by step:
+1. **Install PHP & JS dependencies**
    ```bash
    composer install
    npm install
    ```
-2. **Konfigurasi environment**
+2. **Configure environment**
    ```bash
    cp .env.example .env
    php artisan key:generate
    ```
-   Sesuaikan konfigurasi akun owner pada file `.env` sebelum menjalankan seeder:
+   Set the owner credentials in `.env` before running the seeders:
    ```env
    OWNER_EMAIL=owner@kost.com
-   OWNER_PASSWORD=password_anda
+   OWNER_PASSWORD=your_password
    ```
-3. **Migrasi & Seeding Database**
-   Pastikan file `database/database.sqlite` tersedia jika menggunakan SQLite, lalu jalankan:
+3. **Run migrations & seeders**
+   Ensure `database/database.sqlite` exists if using SQLite, then run:
    ```bash
    php artisan migrate --seed
    ```
-   Seeder akan membuat akun owner beserta data awal untuk kamar, penghuni, tagihan, kendala, dan pengumuman.
+   This seeds the owner account along with sample rooms, tenants, bills, issues, and announcements.
 
-4. **Build aset frontend & jalankan server**
-   - Untuk mode pengembangan (menjalankan server Laravel & Vite secara bersamaan):
+4. **Build assets & start the dev server**
+   - Run Laravel and Vite together:
      ```bash
      composer dev
      ```
-   - Atau jalankan terpisah:
+   - Or run them separately:
      ```bash
      php artisan serve
      npm run dev
@@ -121,13 +121,13 @@ Atau jalankan secara bertahap:
 
 ---
 
-## Pengujian & Code Formatting
+## Testing & Code Formatting
 
-- **Menjalankan test suite (PHPUnit):**
+- **Run the test suite (PHPUnit):**
   ```bash
   composer test
   ```
-- **Merapikan gaya penulisan kode PHP (Laravel Pint):**
+- **Format PHP code (Laravel Pint):**
   ```bash
   vendor/bin/pint
   ```
@@ -136,11 +136,11 @@ Atau jalankan secara bertahap:
 
 ## Deployment
 
-- **Vercel**: Konfigurasi telah disediakan pada [vercel.json](vercel.json) dan entry point [api/index.php](api/index.php) dengan runtime `vercel-php@0.8.0`.
-- **Docker**: Tersedia konfigurasi container pada [compose.yaml](compose.yaml) dan folder [docker/](docker/).
+- **Vercel**: Configured via [vercel.json](vercel.json) and [api/index.php](api/index.php) using the `vercel-php@0.8.0` runtime.
+- **Docker**: Container setup available in [compose.yaml](compose.yaml) and the [docker/](docker/) directory.
 
 ---
 
-## Lisensi
+## License
 
-Proyek ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
