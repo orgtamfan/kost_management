@@ -1,58 +1,146 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Kosan Anwar — Sistem Manajemen Kosan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web manajemen kosan berbasis **Laravel 13** untuk **Kosan Anwar** (Kedaton, Bandar Lampung). Aplikasi ini menyediakan halaman publik bagi calon penghuni, portal khusus penghuni, serta panel administrasi bagi pemilik kos (*owner*).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 1. Halaman Publik / Calon Penghuni (`/`)
+- Menampilkan status ketersediaan kamar secara langsung.
+- Daftar kamar lengkap dengan harga bulanan dan fasilitas.
+- Filter kamar: **Kosong saja**, **Semua kamar**, **Ber-AC**, dan **Termurah dulu**.
+- Informasi lokasi kosan (terintegrasi Google Maps) serta tombol kontak langsung ke pemilik via WhatsApp.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 2. Area Penghuni (`/penghuni`)
+- Autentikasi berbasis session untuk penghuni terdaftar.
+- **Tagihan Saya**: Melihat daftar tagihan bulanan dan mengunggah bukti pembayaran (slip transfer).
+- **Laporan Kendala**: Mengirim dan memantau status laporan kerusakan/kendala kamar.
+- **Pengumuman**: Melihat pengumuman terbaru dari pemilik kos.
 
-## Learning Laravel
+### 3. Panel Owner (`/owner`)
+- Autentikasi khusus pemilik kos (`role:owner`).
+- **Manajemen Kamar**: Tambah, ubah, dan hapus data kamar (`rooms`).
+- **Manajemen Penghuni**: Tambah, ubah, lihat detail, dan hapus data penghuni (`tenants`).
+- **Verifikasi Tagihan**: Melihat tagihan per bulan, menyetujui (*approve*) atau menolak (*reject*) bukti pembayaran penghuni.
+- **Manajemen Kendala**: Memantau daftar laporan penghuni dan memperbarui status penanganannya.
+- **Pengumuman**: Membuat dan menghapus pengumuman untuk penghuni.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tech Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
+- **Frontend**: Blade Templates, Tailwind CSS `^4.0`, Vite `^8.0`, Vanilla JavaScript
+- **Autentikasi**: Session-based (`auth:web`) dengan proteksi CSRF (`X-CSRF-TOKEN`) dan rate-limiting login (`5` percobaan/menit)
+- **Database**: SQLite (default lokal), mendukung koneksi database lain yang didukung Laravel
+- **Testing & Formatter**: PHPUnit `^12.5`, Laravel Pint `^1.27`
+- **Deployment**: Konfigurasi tersedia untuk **Vercel** (`vercel.json`, `api/index.php`) dan **Docker** (`compose.yaml`, `docker/`)
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Struktur Halaman & API
 
+### Halaman Web (`routes/web.php`)
+| Path | Nama Route | Deskripsi |
+| :--- | :--- | :--- |
+| `/` | `home` | Halaman publik untuk calon penghuni |
+| `/penghuni` | `login` | Portal login & area penghuni |
+| `/owner` | `owner` | Panel manajemen pemilik kos |
+
+### Endpoint API (`routes/api.php`)
+Seluruh endpoint menggunakan middleware session `web` (tanpa Sanctum):
+
+- **Publik**
+  - `GET /api/rooms` — Daftar kamar
+  - `POST /api/login` — Login user (rate limit: `throttle:5,1`)
+- **Terautentikasi (`auth:web`)**
+  - `POST /api/logout` — Logout user
+  - `GET /api/me` — Data profil user yang sedang login
+  - `GET /api/my/announcements` — Daftar pengumuman
+- **Khusus Owner (`role:owner`)**
+  - `GET|POST|PUT|PATCH|DELETE /api/rooms` (kecuali `index`) — Kelola kamar
+  - `GET|POST|PUT|PATCH|DELETE /api/tenants` — Kelola penghuni
+  - `GET /api/bills`, `GET /api/bills/months` — Daftar tagihan & daftar bulan
+  - `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` — Setujui / tolak pembayaran
+  - `GET /api/issues`, `PATCH /api/issues/{issue}/status` — Kelola laporan kendala
+  - `POST /api/announcements`, `DELETE /api/announcements/{announcement}` — Kelola pengumuman
+- **Khusus Penghuni (`role:tenant`)**
+  - `GET /api/my/bills` — Daftar tagihan pribadi
+  - `POST /api/my/bills/{bill}/slip` — Unggah bukti pembayaran
+  - `GET /api/my/issues`, `POST /api/my/issues` — Lihat & buat laporan kendala
+
+---
+
+## Instalasi & Menjalankan Secara Lokal
+
+### Prasyarat
+- PHP >= 8.3
+- Composer
+- Node.js & npm
+
+### Langkah Setup Cepat
+Anda dapat menggunakan script Composer bawaan:
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atau jalankan secara bertahap:
+1. **Install dependensi PHP & JS**
+   ```bash
+   composer install
+   npm install
+   ```
+2. **Konfigurasi environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi akun owner pada file `.env` sebelum menjalankan seeder:
+   ```env
+   OWNER_EMAIL=owner@kost.com
+   OWNER_PASSWORD=password_anda
+   ```
+3. **Migrasi & Seeding Database**
+   Pastikan file `database/database.sqlite` tersedia jika menggunakan SQLite, lalu jalankan:
+   ```bash
+   php artisan migrate --seed
+   ```
+   Seeder akan membuat akun owner beserta data awal untuk kamar, penghuni, tagihan, kendala, dan pengumuman.
 
-## Contributing
+4. **Build aset frontend & jalankan server**
+   - Untuk mode pengembangan (menjalankan server Laravel & Vite secara bersamaan):
+     ```bash
+     composer dev
+     ```
+   - Atau jalankan terpisah:
+     ```bash
+     php artisan serve
+     npm run dev
+     ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Pengujian & Code Formatting
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Menjalankan test suite (PHPUnit):**
+  ```bash
+  composer test
+  ```
+- **Merapikan gaya penulisan kode PHP (Laravel Pint):**
+  ```bash
+  vendor/bin/pint
+  ```
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Deployment
 
-## License
+- **Vercel**: Konfigurasi telah disediakan pada [vercel.json](vercel.json) dan entry point [api/index.php](api/index.php) dengan runtime `vercel-php@0.8.0`.
+- **Docker**: Tersedia konfigurasi container pada [compose.yaml](compose.yaml) dan folder [docker/](docker/).
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Lisensi
+
+Proyek ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).
