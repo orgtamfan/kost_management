@@ -7,6 +7,7 @@ var rp = function (n) { return "Rp" + n.toLocaleString("id-ID"); };
 var wa = function (t) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t); };
 var filter = "kosong";
 var csrf = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : "";
+var roomsPollStarted = false, roomsPollRunning = false, roomsNeedRender = false, roomsPollFailed = false;
 
 function room(c, w) {
   var pal = ["#0E5A52", "#8A5A2B", "#3E5C8A", "#7A3E6B"][c % 4];
@@ -63,24 +64,73 @@ function tab(t) {
   else { $("#media").innerHTML = '<div class="pan" tabindex="0" aria-label="Pratinjau 360 derajat, geser ke kiri atau kanan">' + room(r, 900) + "</div>"; $("#hint").textContent = "Geser ke kiri atau kanan untuk melihat seluruh ruangan."; }
 }
 
-// Load data kamar dari API
-fetch("/api/rooms")
-  .then(function (r) { return r.json(); })
+var dlg = $("#dlg");
+
+function renderRooms() {
+  board();
+  list();
+}
+
+function loadRooms() {
+  return fetch("/api/rooms", { cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) { throw new Error("Gagal memuat data kamar (HTTP " + r.status + ")."); }
+      return r.json();
+    });
+}
+
+function refreshRooms() {
+  if (roomsPollRunning || document.hidden) { return; }
+
+  roomsPollRunning = true;
+  loadRooms().then(function (data) {
+    roomsPollFailed = false;
+    if (JSON.stringify(data) === JSON.stringify(ROOMS)) { return; }
+    ROOMS = data;
+    roomsNeedRender = true;
+    if (!dlg.open) {
+      renderRooms();
+      roomsNeedRender = false;
+    }
+  }).catch(function (err) {
+    if (!roomsPollFailed) { console.error("Gagal menyegarkan daftar kamar.", err); }
+    roomsPollFailed = true;
+  }).finally(function () {
+    roomsPollRunning = false;
+  });
+}
+
+function startRoomsPolling() {
+  if (roomsPollStarted) { return; }
+  roomsPollStarted = true;
+  window.setInterval(refreshRooms, 5000);
+}
+
+loadRooms()
   .then(function (data) {
     ROOMS = data;
-    board();
-    list();
+    renderRooms();
+    startRoomsPolling();
   })
-  .catch(function () {
+  .catch(function (err) {
+    console.error("Gagal memuat data kamar.", err);
     $("#grid").innerHTML = '<div class="empty">Gagal memuat data kamar. Coba muat ulang halaman.</div>';
   });
 
-var dlg = $("#dlg");
 $("#chips").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; document.querySelectorAll("[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); list(); });
 $("#grid").addEventListener("click", function (e) { var b = e.target.closest("[data-open]"); if (b) open(b.dataset.open); });
 $("#board").addEventListener("click", function (e) { var b = e.target.closest("[data-id]"); if (!b) return; var r = ROOMS.filter(function (x) { return x.id == b.dataset.id; })[0]; if (r.st === "terisi" && filter !== "semua") { filter = "semua"; document.querySelectorAll("[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.f === "semua"); }); list(); } open(r.id); });
 document.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", function () { tab(b.dataset.t); }); });
 $("#dClose").addEventListener("click", function () { dlg.close(); });
 dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", function () {
+  if (roomsNeedRender) {
+    renderRooms();
+    roomsNeedRender = false;
+  }
+});
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) { refreshRooms(); }
+});
 var hi = wa("Halo, saya ingin bertanya soal kamar kosong di Kosan Anwar.");
 $("#waTop").href = hi; $("#waLoc").href = hi;

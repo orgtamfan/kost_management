@@ -5,6 +5,7 @@ var MON = {};
 var STL = { belum: "Belum dibayar", pending: "Menunggu verifikasi", lunas: "Lunas", ditolak: "Ditolak" };
 var TABS = [["home", "Ringkasan"], ["bill", "Pembayaran"], ["room", "Kamar"], ["ten", "Penghuni"], ["iss", "Keluhan"], ["rep", "Laporan"]];
 var view = "home", repM = "", editRoom = null, editTen = null, pendBill = null, onDel = null;
+var ownerPollStarted = false, ownerPollRunning = false, ownerNeedsRender = false, ownerPollFailed = false;
 var $ = function (s) { return document.querySelector(s); };
 function rp(n) { return "Rp" + n.toLocaleString("id-ID"); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -21,7 +22,8 @@ function api(method, url, body) {
   var opts = {
     method: method,
     headers: { "Accept": "application/json", "X-CSRF-TOKEN": csrf() },
-    credentials: "same-origin"
+    credentials: "same-origin",
+    cache: method === "GET" ? "no-store" : "default"
   };
   if (body) {
     opts.headers["Content-Type"] = "application/json";
@@ -56,6 +58,40 @@ function loadAll() {
     })
   ]);
 }
+
+function ownerSnapshot() {
+  return JSON.stringify([ROOMS, TEN, BILLS, REPORT_BILLS, ISS, ANN, MON]);
+}
+
+function refreshOwnerData() {
+  if (ownerPollRunning || document.hidden || $("#ownerApp").classList.contains("hidden")) { return; }
+
+  ownerPollRunning = true;
+  var snapshot = ownerSnapshot();
+  loadAll().then(function () {
+    ownerPollFailed = false;
+    if (ownerSnapshot() !== snapshot) { ownerNeedsRender = true; }
+    if (ownerNeedsRender && !document.querySelector("dialog[open]") && !$("#view").contains(document.activeElement)) {
+      render();
+      ownerNeedsRender = false;
+    }
+  }).catch(function (err) {
+    if (!ownerPollFailed) { console.error("Gagal menyegarkan data panel owner.", err); }
+    ownerPollFailed = true;
+  }).finally(function () {
+    ownerPollRunning = false;
+  });
+}
+
+function startOwnerPolling() {
+  if (ownerPollStarted) { return; }
+  ownerPollStarted = true;
+  window.setInterval(refreshOwnerData, 5000);
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) { refreshOwnerData(); }
+});
 
 function render() {
   var curM = view === "rep" ? (repM || currentMonth()) : currentMonth();
@@ -164,10 +200,14 @@ $("#view").addEventListener("click", function (e) {
   var d = e.target.closest("button"); if (!d) return; var ds = d.dataset;
   if (d.id === "pdf") { try { window.print(); } catch (x) { toast("Fitur cetak belum tersedia di pratinjau ini."); } }
   if (ds.slip) {
-    var b = BILLS.find(function (x) { return x.id == ds.slip; });
-    if (b && b.slip) { $("#slipBox").innerHTML = '<img src="' + esc(b.slip) + '" style="max-width:100%" alt="Bukti transfer">'; }
-    else { $("#slipBox").innerHTML = '<p>Bukti belum diunggah.</p>'; }
+    $("#slipBox").innerHTML = '<p class="sub">Memuat bukti transfer…</p>';
     $("#dSlip").showModal();
+    api("GET", "/api/bills/" + ds.slip + "/slip").then(function (data) {
+      $("#slipBox").innerHTML = data.slip ? '<img src="' + esc(data.slip) + '" style="max-width:100%" alt="Bukti transfer">' : '<p>Bukti belum diunggah.</p>';
+    }).catch(function (err) {
+      $("#slipBox").innerHTML = '<p>Bukti transfer gagal dimuat.</p>';
+      toast(err.message || "Gagal memuat bukti transfer.");
+    });
   }
   if (ds.ok) {
     api("PATCH", "/api/bills/" + ds.ok + "/approve").then(function (updated) {
@@ -295,7 +335,10 @@ function showOwnerApp() {
   var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   var now = new Date();
   $("#ownerDate").textContent = days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
-  loadAll().then(render);
+  loadAll().then(function () {
+    render();
+    startOwnerPolling();
+  });
 }
 
 $("#ownerOut").addEventListener("click", function () {

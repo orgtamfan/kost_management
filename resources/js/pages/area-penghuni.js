@@ -8,12 +8,14 @@ var rp = function (n) { return "Rp" + n.toLocaleString("id-ID"); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 var csrf = function () { return document.querySelector('meta[name="csrf-token"]').content; };
 var view = "home", payId = null;
+var tenantPollStarted = false, tenantPollRunning = false, tenantNeedsRender = false, tenantPollFailed = false;
 
 function api(method, url, body) {
   var opts = {
     method: method,
     headers: { "Accept": "application/json", "X-CSRF-TOKEN": csrf() },
-    credentials: "same-origin"
+    credentials: "same-origin",
+    cache: method === "GET" ? "no-store" : "default"
   };
   if (body && !(body instanceof FormData)) {
     opts.headers["Content-Type"] = "application/json";
@@ -57,7 +59,8 @@ function bill(b, full) {
 }
 function steps(s) { return '<div class="steps" aria-label="Status: ' + ISL[s] + '">' + ISL.map(function (l, i) { return (i ? '<b></b>' : '') + '<span class="' + (i <= s ? "on" : "") + '"><i></i>' + l + '</span>'; }).join("") + '</div>'; }
 
-function render() {
+function render(preserveScroll) {
+  var scrollTop = window.scrollY;
   document.querySelectorAll("#nav button").forEach(function (b) { b.setAttribute("aria-current", b.dataset.v === view ? "page" : "false"); });
   var h = "";
   if (view === "home") {
@@ -75,16 +78,56 @@ function render() {
     h = '<div class="row"><h1 style="font-size:1.7rem">Keluhan</h1><button class="btn sm" id="newI">Buat keluhan</button></div>'
       + (ISSUES.length ? ISSUES.map(function (i) { return '<div class="card"><div class="row"><h2>' + esc(i.j) + '</h2></div><p class="sub">' + esc(i.d) + '</p><p class="sub">Dilaporkan ' + i.tgl + (i.foto ? ' · dengan foto' : '') + '</p>' + steps(i.st) + '</div>'; }).join("") : '<div class="empty">Belum ada keluhan. Ketuk "Buat keluhan" jika ada fasilitas yang rusak.</div>');
   }
-  $("#view").innerHTML = h; window.scrollTo(0, 0);
+  $("#view").innerHTML = h;
+  window.scrollTo(0, preserveScroll ? scrollTop : 0);
 }
 
 function loadData() {
   return Promise.all([
+    api("GET", "/api/me").then(function (user) {
+      if (user.role !== "tenant" || !user.tenant) { throw new Error("Akun ini tidak memiliki kontrak penghuni."); }
+      USER = user;
+      $("#who").textContent = USER.name + " · " + USER.tenant.room.name;
+    }),
     api("GET", "/api/my/bills").then(function (d) { BILLS = d; }),
     api("GET", "/api/my/issues").then(function (d) { ISSUES = d; }),
     api("GET", "/api/my/announcements").then(function (d) { ANN = d; })
   ]);
 }
+
+function tenantSnapshot() {
+  return JSON.stringify([USER, BILLS, ISSUES, ANN]);
+}
+
+function refreshTenantData() {
+  if (!USER || tenantPollRunning || document.hidden || $("#app").classList.contains("hidden")) { return; }
+
+  tenantPollRunning = true;
+  var snapshot = tenantSnapshot();
+  loadData().then(function () {
+    tenantPollFailed = false;
+    if (tenantSnapshot() !== snapshot) { tenantNeedsRender = true; }
+    if (tenantNeedsRender && !document.querySelector("dialog[open]")) {
+      render(true);
+      tenantNeedsRender = false;
+    }
+  }).catch(function (err) {
+    if (!tenantPollFailed) { console.error("Gagal menyegarkan data area penghuni.", err); }
+    tenantPollFailed = true;
+  }).finally(function () {
+    tenantPollRunning = false;
+  });
+}
+
+function startTenantPolling() {
+  if (tenantPollStarted) { return; }
+  tenantPollStarted = true;
+  window.setInterval(refreshTenantData, 5000);
+}
+
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) { refreshTenantData(); }
+});
 
 // Login
 $("#lform").addEventListener("submit", function (e) {
@@ -105,6 +148,7 @@ $("#lform").addEventListener("submit", function (e) {
         $("#app").classList.remove("hidden");
         $("#who").textContent = USER.name + " · " + (USER.tenant ? USER.tenant.room.name : "");
         render();
+        startTenantPolling();
       });
     })
     .catch(function (err) {
@@ -215,6 +259,7 @@ api("GET", "/api/me")
     $("#app").classList.remove("hidden");
     $("#who").textContent = USER.name + " · " + (USER.tenant ? USER.tenant.room.name : "");
     render();
+    startTenantPolling();
   })
   .catch(function () {
     // belum login — tampilkan form login

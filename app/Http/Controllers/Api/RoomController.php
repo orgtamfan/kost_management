@@ -28,7 +28,7 @@ class RoomController extends Controller
         });
 
         return response()->json($rooms)
-            ->header('Cache-Control', 'public, max-age=60, s-maxage=300');
+            ->header('Cache-Control', 'no-store');
     }
 
     /**

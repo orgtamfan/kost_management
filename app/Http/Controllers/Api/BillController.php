@@ -36,6 +36,15 @@ class BillController extends Controller
     }
 
     /**
+     * Return a payment slip for the owner panel.
+     */
+    public function slip(Bill $bill): JsonResponse
+    {
+        return response()->json(['slip' => $bill->slip_data])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    /**
      * List bills for the authenticated tenant only.
      */
     public function myBills(Request $request): JsonResponse
@@ -141,7 +150,7 @@ class BillController extends Controller
             'st' => $bill->status,
             'no' => $bill->receipt_number,
             'note' => $bill->rejection_note,
-            'slip' => $bill->slip_data, // Base64 Data URL untuk ditampilkan langsung di <img src="">
+            'has_slip' => (bool) $bill->slip_data,
         ];
     }
 

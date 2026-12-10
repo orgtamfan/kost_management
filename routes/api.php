@@ -33,6 +33,7 @@ Route::middleware('auth:web')->group(function () {
         Route::apiResource('tenants', TenantController::class);
         Route::get('bills', [BillController::class, 'index']);
         Route::get('bills/months', [BillController::class, 'months']);
+        Route::get('bills/{bill}/slip', [BillController::class, 'slip']);
         Route::patch('bills/{bill}/approve', [BillController::class, 'approve']);
         Route::patch('bills/{bill}/reject', [BillController::class, 'reject']);
         Route::get('issues', [IssueController::class, 'index']);
