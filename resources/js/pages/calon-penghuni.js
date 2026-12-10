@@ -1,6 +1,6 @@
 // Kosan Anwar – Halaman Calon Penghuni
 // Data kamar diambil dari API backend, bukan hardcoded.
-var WA = "6281234567890";
+var WA = "6283165902390";
 var ROOMS = [];
 var $ = function (s) { return document.querySelector(s); };
 var rp = function (n) { return "Rp" + n.toLocaleString("id-ID"); };
