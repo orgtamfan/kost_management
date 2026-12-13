@@ -1,4 +1,4 @@
-# Kosan Anwar — Boarding House Management System
+# Kosan Anwar Boarding House Management System
 
 A **Laravel 13** web application for managing **Kosan Anwar** (Kedaton, Bandar Lampung). It provides a public listing page for prospective tenants, a dedicated tenant portal, and an administration panel for the property owner.
 
