@@ -34,7 +34,7 @@ function list() {
   var a = ROOMS.slice();
   if (filter === "kosong") a = a.filter(function (r) { return r.st === "kosong"; });
   if (filter === "ac") a = a.filter(function (r) { return r.ac && r.st === "kosong"; });
-  if (filter === "murah") a = a.filter(function (r) { return r.st === "kosong"; }).sort(function (x, y) { return x.p - y.p; });
+  if (filter === "murah") a.sort(function (x, y) { return x.p - y.p; });
   if (filter === "semua") a.sort(function (x, y) { return (x.st === "terisi") - (y.st === "terisi"); });
   if (!a.length) { $("#grid").innerHTML = '<div class="empty">Belum ada kamar yang cocok. Coba pilih "Semua kamar" atau hubungi pemilik untuk daftar tunggu.</div>'; return; }
   $("#grid").innerHTML = a.map(function (r) {
