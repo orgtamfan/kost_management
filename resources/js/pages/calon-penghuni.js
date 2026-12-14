@@ -22,9 +22,11 @@ function room(c, w) {
 
 function board() {
   var k = ROOMS.filter(function (r) { return r.st === "kosong"; }).length;
+  if ($("#totalRooms")) { $("#totalRooms").textContent = ROOMS.length; }
   $("#countTxt").textContent = "· " + k + " kosong";
-  $("#board").innerHTML = ROOMS.map(function (r) {
-    return '<button class="tagbtn' + (r.st === "kosong" ? "" : " off") + '" data-id="' + r.id + '" aria-label="' + r.n + ', ' + r.st + '">' + r.id + '<small>' + (r.st === "kosong" ? "Kosong" : "Terisi") + '</small></button>';
+  $("#board").innerHTML = ROOMS.map(function (r, idx) {
+    var label = r.n.replace(/^Kamar\s*/i, "").trim() || (idx + 1);
+    return '<button class="tagbtn' + (r.st === "kosong" ? "" : " off") + '" data-id="' + r.id + '" aria-label="' + r.n + ', ' + r.st + '">' + label + '<small>' + (r.st === "kosong" ? "Kosong" : "Terisi") + '</small></button>';
   }).join("");
 }
 

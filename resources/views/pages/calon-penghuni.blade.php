@@ -263,7 +263,7 @@
         <div class="board-head">
           <div>
             <span class="eyebrow">KETERSEDIAAN REAL-TIME</span>
-            <h2>Status 8 Kamar Hari Ini</h2>
+            <h2>Status <span id="totalRooms">8</span> Kamar Hari Ini</h2>
             <p class="board-sub">Klik nomor kamar untuk melihat detail lengkap dan pratinjau ruangan.</p>
           </div>
           <div class="board-legend">
