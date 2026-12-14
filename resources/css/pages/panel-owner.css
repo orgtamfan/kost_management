@@ -683,6 +683,23 @@ th.n {
     }
 }
 
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card, .stat {
+    animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+dialog[open] {
+    animation: fadeUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html, body {
+    overflow-x: clip;
+}
+
 @media (max-width: 640px) {
     main {
         padding: 16px 14px 48px;
