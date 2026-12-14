@@ -1083,16 +1083,6 @@ dialog[open] {
     animation: dialogIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
 @media (max-width: 640px) {
     .wrap {
         padding: 0 16px;
