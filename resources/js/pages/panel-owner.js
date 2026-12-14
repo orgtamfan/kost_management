@@ -106,7 +106,7 @@ function render() {
     h = '<div class="stats"><div class="stat"><b>' + occ + ' dari ' + ROOMS.length + '</b><span class="sub">kamar terisi</span></div><div class="stat"><b>' + rp(sumM(curM, true)) + '</b><span class="sub">pemasukan ' + (MON[curM] || curM) + '</span></div><div class="stat"><b>' + nPend() + '</b><span class="sub">bukti menunggu verifikasi</span></div><div class="stat"><b>' + openIss + '</b><span class="sub">keluhan belum selesai</span></div></div>'
       + '<div class="card"><h2>Status kamar</h2><div class="board">' + ROOMS.map(function (r) { return '<div class="tg' + (r.st === "kosong" ? "" : " off") + '">' + r.id + '<small>' + (r.st === "kosong" ? "Kosong" : "Terisi") + '</small></div>'; }).join("") + '</div></div>'
       + '<div class="card"><h2>Pengumuman untuk penghuni</h2><form id="fAnn" class="stack"><label>Judul<input id="aJ" required></label><label>Isi pengumuman<textarea id="aP" required></textarea></label><button class="btn" style="justify-self:start">Publikasikan</button></form>'
-      + ANN.map(function (a) { return '<div class="item"><div class="l"><b>' + esc(a.j) + '</b><p class="sub">' + esc(a.p) + '</p></div><button class="btn bad sm" data-delAnn="' + a.id + '">Hapus</button></div>'; }).join("") + "</div>";
+      + ANN.map(function (a) { return '<div class="item"><div class="l"><b>' + esc(a.j) + '</b><p class="sub">' + esc(a.p) + '</p></div><button class="btn bad sm" data-del-ann="' + a.id + '">Hapus</button></div>'; }).join("") + "</div>";
   }
 
   if (view === "bill") {
