@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -26,6 +27,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
+        $deviceToken = Str::random(64);
+        $user->update(['active_session_token' => $deviceToken]);
+        $request->session()->put('device_token', $deviceToken);
+
         $data = [
             'id' => $user->id,
             'name' => $user->name,
@@ -45,6 +50,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
+        if ($user = $request->user()) {
+            $user->update(['active_session_token' => null]);
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

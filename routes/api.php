@@ -22,7 +22,7 @@ Route::get('/rooms', [RoomController::class, 'index']);
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
 // Sudah authenticated
-Route::middleware('auth:web')->group(function () {
+Route::middleware(['auth:web', 'single.device'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('my/announcements', [AnnouncementController::class, 'index']);
