@@ -24,6 +24,7 @@
         <a href="#ringkasan">Tentang Kost</a>
         <a href="#kamar">Kamar</a>
         <a href="#fasilitas">Fasilitas</a>
+        <a href="#peraturan">Peraturan</a>
         <a href="#lokasi">Lokasi</a>
       </nav>
     </div>
@@ -148,18 +149,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Navigasi Tab Horizontal -->
-  <div class="prop-tabs-wrap">
-    <div class="wrap">
-      <nav class="prop-tabs" aria-label="Bagian halaman kosan">
-        <a href="#ringkasan" class="prop-tab is-active" data-section-tab="ringkasan">Ringkasan</a>
-        <a href="#kamar" class="prop-tab" data-section-tab="kamar">Daftar Kamar</a>
-        <a href="#fasilitas" class="prop-tab" data-section-tab="fasilitas">Fasilitas</a>
-        <a href="#peraturan" class="prop-tab" data-section-tab="peraturan">Peraturan Kost</a>
-      </nav>
-    </div>
-  </div>
 
   <!-- Konten Ringkasan (2 Kolom) -->
   <section class="overview-section" id="ringkasan">
