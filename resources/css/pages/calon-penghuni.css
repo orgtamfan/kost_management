@@ -1022,3 +1022,46 @@ dialog::backdrop {
         scroll-behavior: auto;
     }
 }
+
+@media (max-width: 640px) {
+    .wrap {
+        padding: 0 16px;
+    }
+    .nav-inner {
+        min-height: 60px;
+        gap: 10px;
+    }
+    .nav-actions .btn {
+        padding: 8px 14px;
+        font-size: 0.9rem;
+    }
+    .board {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .grid {
+        grid-template-columns: 1fr;
+    }
+    .dhead {
+        padding: 16px 16px 10px;
+    }
+    .tabs {
+        padding: 0 16px 10px;
+    }
+    .media {
+        margin: 0 16px;
+    }
+    .hint {
+        margin: 8px 16px 0;
+    }
+    .dbody {
+        padding: 14px 16px 20px;
+    }
+    .dl {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+    .dl dt {
+        margin-top: 6px;
+        font-size: 0.82rem;
+    }
+}
