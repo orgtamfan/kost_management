@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
             'single.device' => EnsureSingleDevice::class,
-            'single.device' => \App\Http\Middleware\EnsureSingleDevice::class,
+            'single.device' => EnsureSingleDevice::class,
         ]);
 
         /*
