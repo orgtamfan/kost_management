@@ -18,8 +18,8 @@ if (isset($_SERVER['REQUEST_URI'])) {
     // we prefix /api so Laravel routes/api.php matches properly.
     $apiEndpoints = ['rooms', 'login', 'logout', 'me', 'tenants', 'bills', 'issues', 'announcements', 'my'];
     $pathParts = explode('/', ltrim($uri, '/'), 2);
-    if (!empty($pathParts[0]) && in_array($pathParts[0], $apiEndpoints)) {
-        $uri = '/api/' . ltrim($uri, '/');
+    if (! empty($pathParts[0]) && in_array($pathParts[0], $apiEndpoints)) {
+        $uri = '/api/'.ltrim($uri, '/');
     }
 
     $_SERVER['REQUEST_URI'] = $uri;
@@ -32,8 +32,8 @@ ob_end_clean();
 try {
     require __DIR__.'/../public/index.php';
 } catch (Throwable $e) {
-    error_log('[VERCEL ROOT EXCEPTION] ' . get_class($e) . ': ' . $e->getMessage()
-        . ' in ' . $e->getFile() . ':' . $e->getLine());
+    error_log('[VERCEL ROOT EXCEPTION] '.get_class($e).': '.$e->getMessage()
+        .' in '.$e->getFile().':'.$e->getLine());
     if (! headers_sent()) {
         http_response_code(500);
     }

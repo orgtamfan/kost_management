@@ -16,4 +16,3 @@ Route::get('/owner', function () {
 
 // Fallback untuk Vercel rewrite jika awalan /api terpotong
 Route::prefix('')->group(base_path('routes/api.php'));
-
