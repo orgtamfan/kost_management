@@ -62,11 +62,20 @@ function tab(t) {
   document.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
   if (t === "foto") { $("#media").innerHTML = '<div style="height:240px">' + room(r, 450) + "</div>"; $("#hint").textContent = "Foto contoh. Foto asli kamar akan ditampilkan di sini."; }
   else {
-    var content360 = r === 1
-      ? '<img src="/images/kamar-360.jpg" alt="Pratinjau 360 derajat Kamar 1" style="height:220px;width:auto;max-width:none;display:block">'
-      : room(r, 900);
-    $("#media").innerHTML = '<div class="pan" tabindex="0" aria-label="Pratinjau 360 derajat, geser ke kiri atau kanan">' + content360 + "</div>";
-    $("#hint").textContent = "Geser ke kiri atau kanan untuk melihat seluruh ruangan.";
+    if (r === 1 && typeof pannellum !== "undefined") {
+      $("#media").innerHTML = '<div id="pano360" style="width:100%;height:260px"></div>';
+      $("#hint").textContent = "Geser atau putar ke segala arah untuk melihat ruangan 360°.";
+      pannellum.viewer("pano360", {
+        type: "equirectangular",
+        panorama: "/images/kamar-360.jpg",
+        autoLoad: true,
+        showZoomCtrl: true,
+        showFullscreenCtrl: true
+      });
+    } else {
+      $("#media").innerHTML = '<div class="pan" tabindex="0" aria-label="Pratinjau 360 derajat, geser ke kiri atau kanan">' + room(r, 900) + "</div>";
+      $("#hint").textContent = "Geser ke kiri atau kanan untuk melihat seluruh ruangan.";
+    }
   }
 }
 

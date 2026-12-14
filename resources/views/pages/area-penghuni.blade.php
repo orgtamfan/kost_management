@@ -52,6 +52,7 @@
         <button data-v="home" aria-current="page">Beranda</button>
         <button data-v="bill">Tagihan</button>
         <button data-v="issue">Keluhan</button>
+        <button data-v="profile">Profil</button>
       </div>
     </nav>
 

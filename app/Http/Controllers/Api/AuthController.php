@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -76,6 +78,49 @@ class AuthController extends Controller
 
         if ($user->isTenant() && $user->tenant) {
             $data['tenant'] = $user->tenant->load('room');
+        }
+
+        return response()->json($data);
+    }
+
+    /**
+     * Update the authenticated user's profile and credentials.
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'current_password' => ['nullable', 'required_with:password', 'string'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        if (! empty($validated['password'])) {
+            if (! Hash::check($validated['current_password'], $user->password)) {
+                return response()->json(['message' => 'Kata sandi saat ini tidak sesuai.'], 422);
+            }
+            $user->password = $validated['password'];
+        }
+
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->save();
+
+        if ($user->isTenant() && $user->tenant) {
+            $user->tenant->update(['name' => $validated['name']]);
+        }
+
+        $data = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+        ];
+
+        if ($user->isTenant() && $user->tenant) {
+            $data['tenant'] = $user->tenant->fresh()->load('room');
         }
 
         return response()->json($data);

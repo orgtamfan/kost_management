@@ -78,6 +78,20 @@ function render(preserveScroll) {
     h = '<div class="row"><h1 style="font-size:1.7rem">Keluhan</h1><button class="btn sm" id="newI">Buat keluhan</button></div>'
       + (ISSUES.length ? ISSUES.map(function (i) { return '<div class="card"><div class="row"><h2>' + esc(i.j) + '</h2></div><p class="sub">' + esc(i.d) + '</p><p class="sub">Dilaporkan ' + i.tgl + (i.foto ? ' · dengan foto' : '') + '</p>' + steps(i.st) + '</div>'; }).join("") : '<div class="empty">Belum ada keluhan. Ketuk "Buat keluhan" jika ada fasilitas yang rusak.</div>');
   }
+  if (view === "profile") {
+    h = '<h1 style="font-size:1.7rem">Profil &amp; Kredensial</h1>'
+      + '<form class="card" id="fProf">'
+      + '<label>Nama lengkap<input id="pName" value="' + esc(USER.name) + '" required></label>'
+      + '<label>Email<input type="email" id="pEmail" value="' + esc(USER.email) + '" required></label>'
+      + '<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">'
+      + '<p class="sub">Kosongkan kolom kata sandi jika tidak ingin mengganti kata sandi.</p>'
+      + '<label>Kata sandi saat ini<input type="password" id="pCur" autocomplete="current-password"></label>'
+      + '<label>Kata sandi baru<input type="password" id="pNew" minlength="6" autocomplete="new-password"></label>'
+      + '<label>Konfirmasi kata sandi baru<input type="password" id="pConf" minlength="6" autocomplete="new-password"></label>'
+      + '<p class="err hidden" id="pProfErr"></p>'
+      + '<button class="btn" type="submit">Simpan perubahan</button>'
+      + '</form>';
+  }
   $("#view").innerHTML = h;
   window.scrollTo(0, preserveScroll ? scrollTop : 0);
 }
@@ -170,6 +184,34 @@ $("#out").addEventListener("click", function () {
 $("#nav").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; render(); } });
 
 // View interactions (pay, kuitansi, new issue)
+$("#view").addEventListener("submit", function (e) {
+  if (e.target.id !== "fProf") return;
+  e.preventDefault();
+  var er = $("#pProfErr");
+  er.classList.add("hidden");
+  var payload = {
+    name: $("#pName").value.trim(),
+    email: $("#pEmail").value.trim()
+  };
+  var newPw = $("#pNew").value;
+  if (newPw) {
+    payload.current_password = $("#pCur").value;
+    payload.password = newPw;
+    payload.password_confirmation = $("#pConf").value;
+  }
+  api("PUT", "/api/me", payload)
+    .then(function (updated) {
+      USER = updated;
+      $("#who").textContent = USER.name + " · " + (USER.tenant ? USER.tenant.room.name : "");
+      toast("Profil dan kredensial berhasil diperbarui.");
+      render(true);
+    })
+    .catch(function (err) {
+      er.textContent = err.message || "Gagal memperbarui profil.";
+      er.classList.remove("hidden");
+    });
+});
+
 $("#view").addEventListener("click", function (e) {
   var p = e.target.closest("[data-pay]"), k = e.target.closest("[data-kw]");
   if (e.target.closest("#newI")) { $("#fIss").reset(); $("#iI").classList.add("hidden"); $("#iE").classList.add("hidden"); $("#dIss").showModal(); }
