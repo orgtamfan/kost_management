@@ -61,7 +61,13 @@ function tab(t) {
   var r = +dlg.dataset.id;
   document.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t); });
   if (t === "foto") { $("#media").innerHTML = '<div style="height:240px">' + room(r, 450) + "</div>"; $("#hint").textContent = "Foto contoh. Foto asli kamar akan ditampilkan di sini."; }
-  else { $("#media").innerHTML = '<div class="pan" tabindex="0" aria-label="Pratinjau 360 derajat, geser ke kiri atau kanan">' + room(r, 900) + "</div>"; $("#hint").textContent = "Geser ke kiri atau kanan untuk melihat seluruh ruangan."; }
+  else {
+    var content360 = r === 1
+      ? '<img src="/images/kamar-360.jpg" alt="Pratinjau 360 derajat Kamar 1" style="height:220px;width:auto;max-width:none;display:block">'
+      : room(r, 900);
+    $("#media").innerHTML = '<div class="pan" tabindex="0" aria-label="Pratinjau 360 derajat, geser ke kiri atau kanan">' + content360 + "</div>";
+    $("#hint").textContent = "Geser ke kiri atau kanan untuk melihat seluruh ruangan.";
+  }
 }
 
 var dlg = $("#dlg");
