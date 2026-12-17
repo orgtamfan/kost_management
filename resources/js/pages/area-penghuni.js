@@ -79,6 +79,20 @@ function render(preserveScroll) {
       + (ISSUES.length ? ISSUES.map(function (i) { return '<div class="card"><div class="row"><h2>' + esc(i.j) + '</h2></div><p class="sub">' + esc(i.d) + '</p><p class="sub">Dilaporkan ' + i.tgl + (i.foto ? ' · dengan foto' : '') + '</p>' + steps(i.st) + '</div>'; }).join("") : '<div class="empty">Belum ada keluhan. Ketuk "Buat keluhan" jika ada fasilitas yang rusak.</div>');
   }
   if (view === "profile") {
+    h = '<div><h1 style="font-size:1.7rem">Pengaturan Akun</h1><p class="sub">Kelola email login dan kata sandi akun Anda.</p></div>'
+      + '<div class="card"><h2>Ubah Email Login</h2><form id="fEmail" class="stack">'
+      + '<label>Email baru<input type="email" id="acEmail" value="' + esc(USER.email || "") + '" required></label>'
+      + '<label>Kata sandi saat ini<input type="password" id="acEmailPw" autocomplete="current-password" required></label>'
+      + '<p class="err hidden" id="acEmailErr"></p>'
+      + '<button class="btn" type="submit">Simpan email</button></form></div>'
+      + '<div class="card"><h2>Ubah Kata Sandi</h2><form id="fPass" class="stack">'
+      + '<label>Kata sandi saat ini<input type="password" id="acCurPw" autocomplete="current-password" required></label>'
+      + '<label>Kata sandi baru (min. 8 karakter)<input type="password" id="acNewPw" minlength="8" autocomplete="new-password" required></label>'
+      + '<label>Konfirmasi kata sandi baru<input type="password" id="acConfPw" minlength="8" autocomplete="new-password" required></label>'
+      + '<p class="err hidden" id="acPassErr"></p>'
+      + '<button class="btn" type="submit">Simpan kata sandi</button></form></div>';
+  }
+  if (view === "profile") {
     h = '<h1 style="font-size:1.7rem">Profil &amp; Kredensial</h1>'
       + '<form class="card" id="fProf">'
       + '<label>Nama lengkap<input id="pName" value="' + esc(USER.name) + '" required></label>'
@@ -182,6 +196,49 @@ $("#out").addEventListener("click", function () {
 
 // Nav
 $("#nav").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { view = b.dataset.v; render(); } });
+
+// Pengaturan akun (ubah email & password)
+$("#view").addEventListener("submit", function (e) {
+  if (e.target.id === "fEmail") {
+    e.preventDefault();
+    var er = $("#acEmailErr");
+    er.classList.add("hidden");
+    api("PATCH", "/api/my/email", {
+      email: $("#acEmail").value.trim(),
+      current_password: $("#acEmailPw").value
+    }).then(function (res) {
+      USER.email = res.email;
+      $("#acEmailPw").value = "";
+      toast(res.message || "Email berhasil diperbarui.");
+    }).catch(function (err) {
+      er.textContent = err.message || "Gagal memperbarui email.";
+      er.classList.remove("hidden");
+    });
+  }
+  if (e.target.id === "fPass") {
+    e.preventDefault();
+    var er = $("#acPassErr");
+    er.classList.add("hidden");
+    var np = $("#acNewPw").value;
+    var cp = $("#acConfPw").value;
+    if (np !== cp) {
+      er.textContent = "Konfirmasi kata sandi tidak sama.";
+      er.classList.remove("hidden");
+      return;
+    }
+    api("PATCH", "/api/my/password", {
+      current_password: $("#acCurPw").value,
+      password: np,
+      password_confirmation: cp
+    }).then(function (res) {
+      $("#fPass").reset();
+      toast(res.message || "Kata sandi berhasil diperbarui.");
+    }).catch(function (err) {
+      er.textContent = err.message || "Gagal memperbarui kata sandi.";
+      er.classList.remove("hidden");
+    });
+  }
+});
 
 // View interactions (pay, kuitansi, new issue)
 $("#view").addEventListener("submit", function (e) {

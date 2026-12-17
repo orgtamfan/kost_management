@@ -125,4 +125,68 @@ class AuthController extends Controller
 
         return response()->json($data);
     }
+
+    /**
+     * Update the authenticated tenant's login email.
+     */
+    public function updateEmail(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return response()->json(['message' => 'Kata sandi saat ini salah.'], 422);
+        }
+
+        if ($validated['email'] === $user->email) {
+            return response()->json([
+                'message' => 'Email sama dengan email saat ini.',
+                'email' => $user->email,
+            ]);
+        }
+
+        $user->update(['email' => $validated['email']]);
+
+        return response()->json([
+            'message' => 'Email login berhasil diperbarui.',
+            'email' => $user->email,
+        ]);
+    }
+
+    /**
+     * Update the authenticated tenant's password.
+     */
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return response()->json(['message' => 'Kata sandi saat ini salah.'], 422);
+        }
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        try {
+            Auth::logoutOtherDevices($validated['password']);
+        } catch (\Throwable) {
+            // Fallback when session driver (e.g. cookie) does not support server-side invalidation.
+        }
+
+        $request->session()->regenerate();
+
+        return response()->json([
+            'message' => 'Kata sandi berhasil diperbarui.',
+        ])->header('X-CSRF-TOKEN', csrf_token());
+    }
 }

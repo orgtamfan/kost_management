@@ -49,5 +49,7 @@ Route::middleware(['auth:web', 'single.device'])->group(function () {
         Route::post('my/bills/{bill}/slip', [BillController::class, 'uploadSlip']);
         Route::get('my/issues', [IssueController::class, 'myIssues']);
         Route::post('my/issues', [IssueController::class, 'store']);
+        Route::patch('my/email', [AuthController::class, 'updateEmail'])->middleware('throttle:5,1');
+        Route::patch('my/password', [AuthController::class, 'updatePassword'])->middleware('throttle:5,1');
     });
 });

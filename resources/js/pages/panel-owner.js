@@ -250,11 +250,14 @@ $("#view").addEventListener("click", function (e) {
     });
   }
   if (ds.delAnn) {
-    api("DELETE", "/api/announcements/" + ds.delAnn).then(function () {
-      ANN = ANN.filter(function (a) { return a.id != ds.delAnn; });
-      toast("Pengumuman dihapus.");
-      render();
-    }).catch(function (err) { toast(err.message || "Gagal hapus pengumuman."); });
+    var annId = ds.delAnn;
+    ask("Hapus pengumuman?", "Pengumuman akan dihapus dari dashboard seluruh penghuni.", function () {
+      api("DELETE", "/api/announcements/" + annId).then(function () {
+        ANN = ANN.filter(function (a) { return a.id != annId; });
+        toast("Pengumuman dihapus.");
+        render();
+      }).catch(function (err) { toast(err.message || "Gagal hapus pengumuman."); });
+    });
   }
 });
 

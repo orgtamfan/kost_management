@@ -144,3 +144,9 @@ Or set it up step by step:
 ## License
 
 This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Pembaruan Terbaru (Announcement Deletion & Tenant Credential Management)
+- **Perbaikan Hapus Pengumuman**: Menambahkan dialog konfirmasi sebelum penghapusan pengumuman di Panel Owner dan memastikan data tidak terhapus dari UI jika request gagal.
+- **Pengaturan Akun Penghuni (`/penghuni` -> Tab Profil)**:
+  - `PATCH /api/my/email` (rate-limited 5/menit): Penghuni dapat mengubah email login sendiri dengan verifikasi kata sandi saat ini tanpa memutus relasi kamar, kontrak, atau tagihan.
+  - `PATCH /api/my/password` (rate-limited 5/menit): Penghuni dapat mengubah kata sandi (min. 8 karakter, konfirmasi sama, berbeda dari kata sandi lama) dengan `Hash::make()`, regenerasi session aktif, serta `Auth::logoutOtherDevices()` jika didukung driver session.
