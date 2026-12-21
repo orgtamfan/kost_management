@@ -1,152 +1,150 @@
-# Kosan Anwar Boarding House Management System
+# Kosan Anwar
 
-A **Laravel 13** web application for managing **Kosan Anwar** (Kedaton, Bandar Lampung). It provides a public listing page for prospective tenants, a dedicated tenant portal, and an administration panel for the property owner.
+> Sistem manajemen kos untuk **Kosan Anwar**, Kedaton, Bandar Lampung.
 
----
+[![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Key Features
+Aplikasi web ini memudahkan calon penghuni mencari kamar, penghuni mengelola kebutuhan hariannya, dan pemilik kos mengelola operasional properti dari satu tempat.
 
-### 1. Public Page / Prospective Tenants (`/`)
-- Displays real-time room availability status.
-- Lists available rooms with monthly pricing and facilities.
-- Interactive room filters: **Kosong saja** (Available only), **Semua kamar** (All rooms), **Ber-AC** (AC rooms), and **Termurah dulu** (Lowest price first).
-- Boarding house location details (with Google Maps link) and a direct WhatsApp contact button to the owner.
+## Daftar Isi
 
-### 2. Tenant Area (`/penghuni`)
-- Session-based authentication for registered tenants.
-- **My Bills**: View monthly bills and upload payment slips.
-- **Issue Reports**: Submit and track room maintenance/issue reports.
-- **Announcements**: View the latest announcements from the owner.
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Mulai Cepat](#mulai-cepat)
+- [Halaman Aplikasi](#halaman-aplikasi)
+- [API](#api)
+- [Pengujian](#pengujian)
+- [Deployment](#deployment)
+- [Lisensi](#lisensi)
 
-### 3. Owner Panel (`/owner`)
-- Restricted authentication for the property owner (`role:owner`).
-- **Room Management**: Create, update, and delete rooms (`rooms`).
-- **Tenant Management**: Create, view, update, and remove tenants (`tenants`).
-- **Bill Verification**: Browse bills by month and approve or reject tenant payment slips.
-- **Issue Management**: View tenant issue reports and update their resolution status.
-- **Announcements**: Publish and delete announcements for tenants.
+## Fitur
 
----
+### Untuk calon penghuni
 
-## Tech Stack
+- Melihat ketersediaan kamar secara langsung, harga bulanan, dan fasilitasnya.
+- Memfilter kamar: hanya tersedia, semua kamar, ber-AC, atau harga termurah.
+- Mengakses lokasi kos melalui Google Maps dan menghubungi pemilik lewat WhatsApp.
 
-- **Backend**: PHP `^8.3`, Laravel Framework `^13.17`
-- **Frontend**: Blade Templates, Tailwind CSS `^4.0`, Vite `^8.0`, Vanilla JavaScript
-- **Authentication**: Session-based (`auth:web`) with CSRF protection (`X-CSRF-TOKEN`) and login rate limiting (`5` attempts/minute)
-- **Database**: SQLite (local default), compatible with other Laravel-supported databases
-- **Testing & Code Style**: PHPUnit `^12.5`, Laravel Pint `^1.27`
-- **Deployment**: Pre-configured for **Vercel** (`vercel.json`, `api/index.php`) and **Docker** (`compose.yaml`, `docker/`)
+### Untuk penghuni
 
----
+- Login aman berbasis sesi.
+- Melihat tagihan, mengunggah bukti pembayaran, dan memantau status verifikasi.
+- Melaporkan kendala kamar dan memantau progres penanganannya.
+- Membaca pengumuman terbaru.
+- Memperbarui email dan kata sandi akun dari halaman profil.
 
-## Pages & API Endpoints
+### Untuk pemilik
 
-### Web Routes (`routes/web.php`)
-| Path | Route Name | Description |
-| :--- | :--- | :--- |
-| `/` | `home` | Public page for prospective tenants |
-| `/penghuni` | `login` | Tenant login & portal |
-| `/owner` | `owner` | Owner management panel |
+- Mengelola data kamar dan penghuni.
+- Meninjau tagihan per bulan serta menyetujui atau menolak bukti pembayaran.
+- Menangani laporan kendala penghuni.
+- Menerbitkan dan menghapus pengumuman.
 
-### API Endpoints (`routes/api.php`)
-All endpoints use the `web` session middleware (without Sanctum):
+## Teknologi
 
-- **Public**
-  - `GET /api/rooms` — List rooms
-  - `POST /api/login` — User login (rate limited: `throttle:5,1`)
-- **Authenticated (`auth:web`)**
-  - `POST /api/logout` — Log out current user
-  - `GET /api/me` — Get current authenticated user
-  - `GET /api/my/announcements` — List announcements
-- **Owner Only (`role:owner`)**
-  - `GET|POST|PUT|PATCH|DELETE /api/rooms` (except `index`) — Manage rooms
-  - `GET|POST|PUT|PATCH|DELETE /api/tenants` — Manage tenants
-  - `GET /api/bills`, `GET /api/bills/months` — List bills & available billing months
-  - `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` — Approve or reject a payment slip
-  - `GET /api/issues`, `PATCH /api/issues/{issue}/status` — List issues & update status
-  - `POST /api/announcements`, `DELETE /api/announcements/{announcement}` — Create or delete announcements
-- **Tenant Only (`role:tenant`)**
-  - `GET /api/my/bills` — List personal bills
-  - `POST /api/my/bills/{bill}/slip` — Upload payment slip
-  - `GET /api/my/issues`, `POST /api/my/issues` — View & submit issue reports
+| Area | Teknologi |
+| --- | --- |
+| Backend | PHP 8.3+, Laravel 13 |
+| Frontend | Blade, Tailwind CSS 4, Vite, JavaScript |
+| Autentikasi | Session (`auth:web`), CSRF, rate limiting |
+| Database | SQLite secara default; mendukung database yang didukung Laravel |
+| Kualitas kode | PHPUnit, Laravel Pint |
+| Deployment | Vercel dan Docker |
 
----
+## Mulai Cepat
 
-## Local Setup & Installation
+### Prasyarat
 
-### Prerequisites
-- PHP >= 8.3
-- Composer
-- Node.js & npm
+- PHP 8.3 atau lebih baru
+- [Composer](https://getcomposer.org/)
+- Node.js dan npm
 
-### Quick Setup
-Run the built-in Composer setup script:
-```bash
-composer setup
-```
+### Instalasi
 
-Or set it up step by step:
-1. **Install PHP & JS dependencies**
+1. Pasang dependensi dan siapkan aplikasi.
+
    ```bash
-   composer install
-   npm install
+   composer setup
    ```
-2. **Configure environment**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   Set the owner credentials in `.env` before running the seeders:
+
+   Perintah ini memasang dependensi, membuat `.env` bila belum ada, membuat application key, menjalankan migrasi, dan membangun aset frontend.
+
+2. Atur kredensial pemilik di `.env`.
+
    ```env
    OWNER_EMAIL=owner@kost.com
-   OWNER_PASSWORD=your_password
+   OWNER_PASSWORD=ganti_dengan_password_aman
    ```
-3. **Run migrations & seeders**
-   Ensure `database/database.sqlite` exists if using SQLite, then run:
+
+3. Isi data awal aplikasi.
+
    ```bash
    php artisan migrate --seed
    ```
-   This seeds the owner account along with sample rooms, tenants, bills, issues, and announcements.
 
-4. **Build assets & start the dev server**
-   - Run Laravel and Vite together:
-     ```bash
-     composer dev
-     ```
-   - Or run them separately:
-     ```bash
-     php artisan serve
-     npm run dev
-     ```
+   Untuk SQLite, pastikan `database/database.sqlite` tersedia sebelum menjalankan migrasi.
 
----
+4. Jalankan server pengembangan.
 
-## Testing & Code Formatting
+   ```bash
+   composer dev
+   ```
 
-- **Run the test suite (PHPUnit):**
-  ```bash
-  composer test
-  ```
-- **Format PHP code (Laravel Pint):**
-  ```bash
-  vendor/bin/pint
-  ```
+   Atau jalankan Laravel dan Vite secara terpisah:
 
----
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
+
+## Halaman Aplikasi
+
+| Halaman | URL | Keterangan |
+| --- | --- | --- |
+| Publik | `/` | Daftar kamar dan informasi Kosan Anwar |
+| Portal penghuni | `/penghuni` | Login dan area mandiri penghuni |
+| Panel pemilik | `/owner` | Pengelolaan operasional kos |
+
+## API
+
+Endpoint API tersedia dengan prefix `/api`. Endpoint yang memerlukan autentikasi menggunakan sesi aplikasi.
+
+| Akses | Endpoint utama | Kegunaan |
+| --- | --- | --- |
+| Publik | `GET /api/rooms` | Melihat daftar kamar |
+| Publik | `POST /api/login` | Masuk ke aplikasi; dibatasi 5 percobaan/menit |
+| Pengguna masuk | `POST /api/logout`, `GET /api/me`, `PUT /api/me` | Sesi dan profil pengguna |
+| Penghuni | `GET /api/my/bills`, `POST /api/my/bills/{bill}/slip` | Tagihan dan bukti pembayaran |
+| Penghuni | `GET|POST /api/my/issues` | Melihat dan membuat laporan kendala |
+| Penghuni | `PATCH /api/my/email`, `PATCH /api/my/password` | Kredensial akun; dibatasi 5 permintaan/menit |
+| Pengguna masuk | `GET /api/my/announcements` | Membaca pengumuman |
+| Pemilik | `GET|POST|PUT|PATCH|DELETE /api/rooms` | Mengelola kamar |
+| Pemilik | `GET|POST|PUT|PATCH|DELETE /api/tenants` | Mengelola penghuni |
+| Pemilik | `GET /api/bills`, `GET /api/bills/months`, `PATCH /api/bills/{bill}/approve`, `PATCH /api/bills/{bill}/reject` | Verifikasi tagihan |
+| Pemilik | `GET /api/issues`, `PATCH /api/issues/{issue}/status` | Penanganan laporan kendala |
+| Pemilik | `POST /api/announcements`, `DELETE /api/announcements/{announcement}` | Mengelola pengumuman |
+
+## Pengujian
+
+Jalankan seluruh test suite:
+
+```bash
+composer test
+```
+
+Format kode PHP dengan Laravel Pint:
+
+```bash
+vendor/bin/pint
+```
 
 ## Deployment
 
-- **Vercel**: Configured via [vercel.json](vercel.json) and [api/index.php](api/index.php) using the `vercel-php@0.8.0` runtime.
-- **Docker**: Container setup available in [compose.yaml](compose.yaml) and the [docker/](docker/) directory.
+- **Vercel:** konfigurasi tersedia di [vercel.json](vercel.json) dan entry point [api/index.php](api/index.php).
+- **Docker:** gunakan [compose.yaml](compose.yaml) dan konfigurasi dalam direktori [docker](docker/).
 
----
+## Lisensi
 
-## License
-
-This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-## Pembaruan Terbaru (Announcement Deletion & Tenant Credential Management)
-- **Perbaikan Hapus Pengumuman**: Menambahkan dialog konfirmasi sebelum penghapusan pengumuman di Panel Owner dan memastikan data tidak terhapus dari UI jika request gagal.
-- **Pengaturan Akun Penghuni (`/penghuni` -> Tab Profil)**:
-  - `PATCH /api/my/email` (rate-limited 5/menit): Penghuni dapat mengubah email login sendiri dengan verifikasi kata sandi saat ini tanpa memutus relasi kamar, kontrak, atau tagihan.
-  - `PATCH /api/my/password` (rate-limited 5/menit): Penghuni dapat mengubah kata sandi (min. 8 karakter, konfirmasi sama, berbeda dari kata sandi lama) dengan `Hash::make()`, regenerasi session aktif, serta `Auth::logoutOtherDevices()` jika didukung driver session.
+Proyek ini dirilis di bawah [Lisensi MIT](LICENSE).
